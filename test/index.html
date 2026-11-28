@@ -445,7 +445,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-28 23:48</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
+      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-28 23:54</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -489,7 +489,7 @@ body.shakeall .board{animation:quake .35s}
       <div class="grow"><input id="gCode" maxlength="12" placeholder="예: 우리집2026" spellcheck="false"><button type="button" class="gnew" id="gNew">🎲 새 코드</button></div>
       <label class="gl" for="gNick">랭킹에 보일 이름 <small>1~12자</small></label>
       <input id="gNick" maxlength="12" placeholder="예: 민준">
-      <p class="gnote">같은 그룹 코드를 가진 사람만 볼 수 있어요. 실명 대신 별명도 좋아요.</p>
+      <p class="gnote">참여한 뒤에 끝낸 판부터 그룹에 올라가요. 같은 그룹 코드를 가진 사람만 볼 수 있어요. 실명 대신 별명도 좋아요.</p>
       <div class="gbtns"><button type="button" class="snd" id="gCancel" hidden>취소</button><button type="submit" class="btn" id="gJoinBtn">참여하기</button></div>
       <p class="gmsg" id="gMsg" role="status"></p>
     </form>
@@ -700,10 +700,12 @@ async function grpPut(rec){
   await setDoc(ref,{uid:grp.uid,nick:grp.nick,key:r.k,m:r.m|0,s:Math.max(1,r.s|0),c:Math.min(r.c|0,r.m|0),t:serverTimestamp()});
   delete grp.cache[r.k];return improved;
 }
-// 그룹에 들어가면 이 기기에 있던 기록(설정별 최고 기록)도 함께 올림
-async function grpUploadAll(){
-  const best={};for(const r of store.get("flagmem-history")||[]){if(!/^(flag|name|capital)-(6|8|12|18)-(all|as|eu|am|af|oc)(-p)?$/.test(r.k))continue;if(!best[r.k]||better(r,best[r.k])<0)best[r.k]=r}
-  for(const k in best){try{await grpPut(best[k])}catch(e){}}
+// 같은 그룹에서 이름을 바꾸면, 이미 올라간 내 기록의 이름만 새 이름으로 바꿈(기록은 그대로)
+async function grpRename(){
+  const {collection,query,where,getDocs,doc,setDoc,serverTimestamp}=(await fbInit()).api;
+  const snap=await getDocs(query(collection(grp.db,"groups",grp.code,"scores"),where("uid","==",grp.uid)));
+  const jobs=[];snap.forEach(d=>{const v=d.data();if(v.nick!==grp.nick)jobs.push(setDoc(doc(grp.db,"groups",grp.code,"scores",grp.uid+"_"+v.key),{uid:grp.uid,nick:grp.nick,key:v.key,m:v.m,s:v.s,c:v.c,t:serverTimestamp()}))});
+  await Promise.all(jobs);
 }
 function grpShowJoin(edit){
   $("gJoin").hidden=false;$("gInfo").hidden=true;$("rankList").hidden=true;$("gCancel").hidden=!edit;$("gMsg").textContent="";
@@ -720,8 +722,9 @@ $("gJoin").addEventListener("submit",async e=>{
   const bad=okNick(nick);if(bad){$("gMsg").textContent=bad;$("gNick").focus();return}
   $("gJoinBtn").disabled=true;$("gMsg").textContent="연결하는 중…";
   try{
-    await fbInit();grp.code=code;grp.nick=nick;grp.cache={};store.set("flagmem-group",{code,nick});store.set("flagmem-nick",nick);
-    $("gMsg").textContent="내 기록을 올리는 중…";await grpUploadAll();
+    await fbInit();const same=grp.code===code&&grp.nick!==nick;
+    grp.code=code;grp.nick=nick;grp.cache={};store.set("flagmem-group",{code,nick});store.set("flagmem-nick",nick);
+    if(same){$("gMsg").textContent="이름을 바꾸는 중…";await grpRename()}
     $("gJoin").hidden=true;renderRank();
   }catch(err){$("gMsg").textContent="연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
   $("gJoinBtn").disabled=false;
