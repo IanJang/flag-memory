@@ -56,7 +56,6 @@ body.onstart{overflow:hidden}
 .st-levels i{font-style:normal;font-size:30px;line-height:1.15}
 .st-levels b{font-weight:400;font-size:21px;line-height:1.2}
 .st-levels small{font-size:14px;color:var(--muted)}
-.st-levels em{font-style:normal;font-size:12px;color:var(--grape);min-height:1.3em;margin-top:2px;white-space:nowrap}
 .st-levels button[aria-pressed=true]{background:var(--sun);transform:translateY(-4px) rotate(-2deg);box-shadow:0 7px 0 var(--ink)}
 .st-levels button:focus-visible,.st-go:focus-visible{outline:3px solid var(--grape);outline-offset:3px}
 .st-mode{margin-top:18px}
@@ -438,10 +437,10 @@ body.shakeall .board{animation:quake .35s}
     <h2 class="st-title">세계 국기 <span>메모리</span></h2>
     <p class="st-sub">카드를 뒤집어 같은 국기를 찾아요!</p>
     <div class="st-levels" id="startLevels" role="group" aria-label="난이도">
-      <button data-v="6" aria-pressed="false"><i>🌱</i><b>쉬움</b><small>6쌍</small><em></em></button>
-      <button data-v="8" aria-pressed="true"><i>🌿</i><b>보통</b><small>8쌍</small><em></em></button>
-      <button data-v="12" aria-pressed="false"><i>🌳</i><b>어려움</b><small>12쌍</small><em></em></button>
-      <button data-v="18" aria-pressed="false"><i>👑</i><b>달인</b><small>18쌍</small><em></em></button>
+      <button data-v="6" aria-pressed="false"><i>🌱</i><b>쉬움</b><small>6쌍</small></button>
+      <button data-v="8" aria-pressed="true"><i>🌿</i><b>보통</b><small>8쌍</small></button>
+      <button data-v="12" aria-pressed="false"><i>🌳</i><b>어려움</b><small>12쌍</small></button>
+      <button data-v="18" aria-pressed="false"><i>👑</i><b>달인</b><small>18쌍</small></button>
     </div>
     <div class="seg st-mode" id="startMode" role="group" aria-label="놀이 방법">
       <button data-v="flag" aria-pressed="true">국기 ↔ 국기</button>
@@ -515,7 +514,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-29 00:47</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">25 테스트 · 2026-11-29 01:11</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -1153,8 +1152,6 @@ document.documentElement.dataset.cardtheme=cardTheme;setSeg("themeSeg",cardTheme
 // 첫 화면: 난이도·놀이 방법을 고르고 "시작하기"로 게임 시작
 function renderStart(){
   setSeg("startLevels",String(next.size));setSeg("startMode",next.mode);
-  for(const b of $("startLevels").children){const k=next.mode+"-"+b.dataset.v+"-"+next.region+pkSuf(next.peek),top=localTop(k)[0];
-    b.querySelector("em").textContent=top?`최고 ${pts(top)}점`:"";}
 }
 function showStart(){
   $("pendBar").hidden=true;clearInterval(timer);timer=null;resetPending();stopPeek(false);setMenu(false);$("overlay").classList.remove("show");
