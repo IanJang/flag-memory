@@ -515,7 +515,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">26 테스트 · 2026-11-29 08:49</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">26 테스트 · 2026-11-29 08:53</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -688,7 +688,8 @@ ${blush(28,52,57)}${eyes(32,48,50)}
 <ellipse cx="33" cy="71" rx="5" ry="3.6" fill="#ffb067" ${S} stroke-width="2.5"/><ellipse cx="47" cy="71" rx="5" ry="3.6" fill="#ffb067" ${S} stroke-width="2.5"/>`)
 };
 let cardTheme=(store.get("flagmem-settings")||{}).theme||"globe";
-let peek=!!(store.get("flagmem-settings")||{}).peek,peeking=false,peekT=null;
+let peek=((store.get("flagmem-settings")||{}).peek)??true,  // 처음 쓰는 사람은 5초 미리 보기가 켜진 채로 시작
+    peeking=false,peekT=null;
 function saveSettings(){store.set("flagmem-settings",{mode:next.mode,size:next.size,region:next.region,theme:cardTheme,peek:next.peek})}
 const getBack=()=>cardBacks[cardTheme]||cardBacks.globe;
 
