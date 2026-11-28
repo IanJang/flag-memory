@@ -490,7 +490,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-29 00:28</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-29 00:32</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -706,7 +706,7 @@ function renderRank(){
     const me=all?r.id===shared.uid:(lastRec&&r.t===lastRec.t);
     const who=all?`${esc(r.nick)}${r.id===shared.uid?"<small>나</small>":""}`:`${dstr(r.t)}<small>${new Date(r.t).toTimeString().slice(0,5)}</small>`;
     return rowLi(r,i,me,who)}).join("")
-    :`<li class="empty">${wk?"이번 주에는 아직 기록이 없어요. 한 판 해 볼까요?":`아직 기록이 없어요. ${all?"첫 번째로 이름을 올려보세요!":"이 설정으로 한 판 끝내면 기록돼요."}`}</li>`;
+    :`<li class="empty">${wk?"이번 주에는 아직 기록이 없어요. 한 판 해 볼까요? <button type=\"button\" class=\"glink\" data-per=\"all\">♾️ 전체 기록 보기</button>":`아직 기록이 없어요. ${all?"첫 번째로 이름을 올려보세요!":"이 설정으로 한 판 끝내면 기록돼요."}`}</li>`;
   if(!all&&!shared.ok)msg="기록은 이 기기의 브라우저에 저장돼요.";
   $("rankMsg").textContent=msg;
 }
@@ -760,9 +760,12 @@ function okNick(n){if(!n||n.length>12)return "이름은 1~12자로 적어 주세
 async function grpLoad(k,wk){
   const {collection,query,where,getDocs}=(await fbInit()).api;
   const q=wk?query(collection(grp.db,"groups",grp.code,"weekly"),where("kw","==",k+"@"+weekId())):query(collection(grp.db,"groups",grp.code,"scores"),where("key","==",k));
-  const snap=await getDocs(q);
-  const rows=[];snap.forEach(d=>{const v=d.data();rows.push({k:v.key,id:v.uid,nick:String(v.nick||"").slice(0,12),m:v.m|0,s:v.s|0,c:v.c|0,t:v.t&&v.t.toMillis?v.t.toMillis():0})});
-  return rows.sort(better).slice(0,20);
+  // 이번 주: 주간 기록 + 이번 주에 세운 전체 최고 기록(주간 기록이 생기기 전 판, 예전 버전 앱에서 한 판)을 합침
+  const snaps=await Promise.all(wk?[getDocs(q),getDocs(query(collection(grp.db,"groups",grp.code,"scores"),where("key","==",k)))]:[getDocs(q)]);
+  const w0=+weekStart(),by={};
+  snaps.forEach((snap,j)=>snap.forEach(d=>{const v=d.data(),r={k:v.key,id:v.uid,nick:String(v.nick||"").slice(0,12),m:v.m|0,s:v.s|0,c:v.c|0,t:v.t&&v.t.toMillis?v.t.toMillis():0};
+    if(j===1&&r.t<w0)return;const o=by[r.id];if(!o||better(r,o)<0)by[r.id]=o?{...r,nick:o.nick}:r}));
+  return Object.values(by).sort(better).slice(0,20);
 }
 // 내 기록을 그룹에 올림(더 좋을 때만 기록을 바꾸고, 이름이 바뀌었으면 이름만 고침)
 async function grpPut(rec){
@@ -819,7 +822,7 @@ function renderGroup(k0,wk){
   const list=rows||[];
   $("rankList").innerHTML=list.length?list.map((r,i)=>{const me=r.id===grp.uid;
     return rowLi(r,i,me,`${esc(r.nick)}${me?"<small>나</small>":""}`)}).join("")
-    :`<li class="empty">${rows?(wk?"이번 주에는 아직 아무도 기록이 없어요. 1등 할 기회예요!":"아직 이 설정의 기록이 없어요. 한 판 끝내면 자동으로 올라가요!"):grp.err[k]?"불러오지 못했어요. 인터넷 연결을 확인해 주세요.":"불러오는 중…"}</li>`;
+    :`<li class="empty">${rows?(wk?"이번 주에는 아직 아무도 기록이 없어요. 1등 할 기회예요! <button type=\"button\" class=\"glink\" data-per=\"all\">♾️ 전체 기록 보기</button>":"아직 이 설정의 기록이 없어요. 한 판 끝내면 자동으로 올라가요!"):grp.err[k]?"불러오지 못했어요. 인터넷 연결을 확인해 주세요.":"불러오는 중…"}</li>`;
   $("rankMsg").textContent=rows?(wk?"이번 주 랭킹은 월요일마다 새로 시작해요.":"게임을 끝내면 더 좋은 기록이 자동으로 그룹에 올라가요."):"";
 }
 // 게임이 끝난 창에 이번 주 순위를 작게 보여 줌(1~3위 + 내 순위)
@@ -1087,6 +1090,7 @@ $("rankClose").addEventListener("click",()=>setRank(false));
 rp.addEventListener("click",e=>{if(e.target===rp)setRank(false)});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!rp.hidden)setRank(false)});
 $("rankLevels").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rankSize=+b.dataset.v;renderRank()});
+$("rankList").addEventListener("click",e=>{const b=e.target.closest("[data-per]");if(!b)return;rankPer=b.dataset.per;store.set("flagmem-rankper",rankPer);renderRank()});
 $("rankPer").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rankPer=b.dataset.v;store.set("flagmem-rankper",rankPer);renderRank()});
 $("rankPeek").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;rankPeek=b.dataset.v==="1";renderRank()});
 $("newGame").addEventListener("click",()=>{goFull();setMenu(false);newGame()});
