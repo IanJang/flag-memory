@@ -446,7 +446,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-28 23:58</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
+      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-28 23:59</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -741,7 +741,7 @@ $("gJoin").addEventListener("submit",async e=>{
   $("gJoinBtn").disabled=true;$("gMsg").textContent="연결하는 중…";
   try{
     await fbInit();const same=grp.code===code&&grp.nick!==nick;
-    grp.code=code;grp.nick=nick;grp.cache={};store.set("flagmem-group",{code,nick});store.set("flagmem-nick",nick);
+    grp.code=code;grp.nick=nick;grp.cache={};grp.loading={};grp.err={};store.set("flagmem-group",{code,nick});store.set("flagmem-nick",nick);
     if(same){$("gMsg").textContent="이름을 바꾸는 중…";await grpRename()}
     $("gJoin").hidden=true;renderRank();
   }catch(err){$("gMsg").textContent="연결하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요."}
@@ -753,7 +753,7 @@ function renderGroup(k0,wk){
   if(!grp.code){grpShowJoin(false);$("rankList").innerHTML="";$("rankMsg").textContent="";return}
   $("gInfo").hidden=false;$("gInfoTxt").textContent=`그룹 ${grp.code} · 내 이름 ${grp.nick}`;
   const rows=grp.cache[k];
-  if(!rows&&!grp.loading[k]&&!grp.err[k]){grp.loading[k]=1;grpLoad(k0,wk).then(r=>{grp.cache[k]=r}).catch(()=>{grp.err[k]=1;setTimeout(()=>{delete grp.err[k]},15000)}).finally(()=>{delete grp.loading[k];if(!$("rankPop").hidden)renderRank()})}
+  if(!rows&&!grp.loading[k]&&!grp.err[k]){grp.loading[k]=1;const code=grp.code;grpLoad(k0,wk).then(r=>{if(grp.code===code)grp.cache[k]=r}).catch(()=>{grp.err[k]=1;setTimeout(()=>{delete grp.err[k]},15000)}).finally(()=>{delete grp.loading[k];if(!$("rankPop").hidden)renderRank()})}
   const list=rows||[];
   $("rankList").innerHTML=list.length?list.map((r,i)=>{const me=r.id===grp.uid;
     return `<li class="${me?"me":""}"><span class="no">${i+1}</span><span class="who">${esc(r.nick)}${me?"<small>나</small>":""}</span><span class="v">${r.m}<small>번</small></span><span class="v">${fmt(r.s)}</span><span class="v c">${r.c}<small>연속</small></span></li>`}).join("")
@@ -765,7 +765,7 @@ async function grpAfterWin(rec){
   const m=$("regMsg");m.classList.remove("ok");
   if(!grp.code){m.textContent="🏆 랭킹의 '우리 그룹'에서 그룹 코드를 넣으면 가족·친구와 기록을 비교할 수 있어요.";return}
   m.textContent="우리 그룹 랭킹에 올리는 중…";
-  try{const imp=await grpPut(rec);const [wr,ar]=await Promise.all([grpLoad(rec.k,true),grpLoad(rec.k,false)]);grp.cache[rec.k+"@w"]=wr;grp.cache[rec.k]=ar;
+  try{const imp=await grpPut(rec);const code=grp.code,[wr,ar]=await Promise.all([grpLoad(rec.k,true),grpLoad(rec.k,false)]);if(grp.code===code){grp.cache[rec.k+"@w"]=wr;grp.cache[rec.k]=ar}
     const wp=wr.findIndex(r=>r.id===grp.uid)+1,ap=ar.findIndex(r=>r.id===grp.uid)+1;
     m.textContent=(imp.week?"우리 그룹 랭킹에 올렸어요!":"이번 주에는 이보다 좋은 내 기록이 있어요.")+(wp?` 이번 주 ${wp}위`:"")+(ap?` · 전체 ${ap}위`:"")+(imp.all?" (전체 최고 기록!)":"");m.classList.add("ok");
   }catch(e){m.textContent="그룹 랭킹에 올리지 못했어요. 인터넷이 연결되면 다음 판에 함께 올라가요."}
