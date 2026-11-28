@@ -477,13 +477,6 @@ body.shakeall .board{animation:quake .35s}
           <button data-v="name" aria-pressed="false">국기 ↔ 이름</button>
           <button data-v="capital" aria-pressed="false">국기 ↔ 수도</button>
         </div></div>
-      <div class="opt"><span class="lab">난이도</span>
-        <div class="seg" id="sizeSeg" role="group" aria-label="난이도">
-          <button data-v="6" aria-pressed="false">쉬움<small>6쌍</small></button>
-          <button data-v="8" aria-pressed="true">보통<small>8쌍</small></button>
-          <button data-v="12" aria-pressed="false">어려움<small>12쌍</small></button>
-          <button data-v="18" aria-pressed="false">달인<small>18쌍</small></button>
-        </div></div>
       <div class="opt"><label class="lab" for="region">지역</label>
         <select id="region">
           <option value="all">전 세계</option>
@@ -495,6 +488,13 @@ body.shakeall .board{animation:quake .35s}
         </select></div>
       <div class="opt peekopt"><span class="lab" id="peekLab">5초 미리 보기<small class="ohint">시작할 때 모든 카드를 5초 동안 보여 줘요</small></span>
         <button class="switch" id="peekBtn" role="switch" aria-checked="false" aria-labelledby="peekLab"><span class="knob"></span><span class="st"></span></button></div>
+      <div class="opt"><span class="lab">난이도</span>
+        <div class="seg" id="sizeSeg" role="group" aria-label="난이도">
+          <button data-v="6" aria-pressed="false">쉬움<small>6쌍</small></button>
+          <button data-v="8" aria-pressed="true">보통<small>8쌍</small></button>
+          <button data-v="12" aria-pressed="false">어려움<small>12쌍</small></button>
+          <button data-v="18" aria-pressed="false">달인<small>18쌍</small></button>
+        </div></div>
       <div class="pend" id="pendBar" data-state="ask" hidden role="status">
         <p class="ask">바뀐 설정은 새 게임부터 적용돼요.<br>지금 하던 게임은 어떻게 할까요?</p>
         <p class="later">⏭️ 다음 판부터 적용돼요.</p>
@@ -515,7 +515,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">26 테스트 · 2026-11-29 08:47</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">26 테스트 · 2026-11-29 08:49</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">📢 새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
