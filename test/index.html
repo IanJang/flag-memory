@@ -329,6 +329,31 @@ body.playing .board{touch-action:none}
 .dialog .reg button{border:3px solid var(--ink);border-radius:14px;min-height:46px;padding:0 14px;font:400 17px "Jua",sans-serif;background:var(--grape);color:#fff;cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
 .dialog .reg button:disabled{opacity:.5;cursor:default}
 .dialog .regmsg{font-size:14px;min-height:1.4em;color:var(--grape)}
+.wrank{margin:8px 0 0;text-align:left;background:#faf8ff;border:2.5px solid #e2dcf2;border-radius:18px;padding:6px 10px 6px}
+.wrank[hidden]{display:none}
+.wrank ol{list-style:none;margin:0;padding:0}
+.wrh{display:flex;align-items:center;justify-content:space-between;gap:8px;font:400 15px "Jua",sans-serif;color:var(--grape);padding:2px 2px 2px}
+.wrh .glink{font-size:14px;white-space:nowrap}
+.wrank li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 6px;border-top:2px dashed #e2dcf2;font-size:16px}
+.wrank li:first-child{border-top:0}
+.wrank li.me{background:#fff3b0;border-radius:12px}
+.wrank .no{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ink);background:#f1eefa;font:400 17px "Jua",sans-serif}
+.wrank li:nth-child(1) .no{background:#ffd23f}.wrank li:nth-child(2) .no{background:#dfe6ee}.wrank li:nth-child(3) .no{background:#f4b27a}
+.wrank .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Jua",sans-serif}
+.wrank .who small{color:var(--muted);font-size:13px;margin-left:6px}
+.wrank .v{white-space:nowrap;text-align:right;font:400 17px "Jua",sans-serif;font-variant-numeric:tabular-nums}
+.wrank .v small{color:var(--muted);font-size:13px;margin-left:2px}
+.wrank li.empty{display:block;padding:12px 4px;color:var(--muted);font-size:15px}
+.wrank li{grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px;padding:4px 6px;font-size:15px}
+.wrank .no{width:26px;height:26px;font-size:14px}
+.wrank .v{font-size:16px}
+.wrank li.gap{display:block;text-align:center;padding:0;color:var(--muted);border-top:0;line-height:1}
+.wrank li.gap+li{border-top:0}
+/* 끝난 창: 작은 화면에서도 한 화면에 들어가게 */
+.overlay{overflow-y:auto}.overlay .dialog{margin:auto}
+.dialog .btns{flex-wrap:nowrap}.dialog .btns .btn{padding:0 18px;white-space:nowrap}
+@media(max-width:420px){.dialog{padding:50px 16px 18px}.dialog .btns .btn{font-size:18px;padding:0 14px}.dialog .big{font-size:20px}}
+@media(max-height:760px){.overlay{padding-top:50px}.dialog{padding-top:44px}.trophy{width:76px;top:-42px}.dialog h2{font-size:34px;margin-bottom:4px}.dialog p{margin:4px 0}.dialog .big{font-size:19px}.dialog .regmsg{font-size:13px}.wrank li{padding:3px 6px}.dialog .btns{margin-top:12px}}
 @media(max-width:600px){.rank li{grid-template-columns:30px minmax(0,1fr) auto auto;gap:8px}.rank .v.c{display:none}.rank .no{width:28px;height:28px;font-size:15px}}
 .note{margin-top:18px;font-size:13px;color:var(--muted)}
 .stage{position:relative;flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center}
@@ -446,7 +471,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome">🏠 처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-28 23:59</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
+      <p class="ver">버전 <span id="buildInfo">24 테스트 · 2026-11-29 00:09</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -511,6 +536,10 @@ body.shakeall .board{animation:quake .35s}
     <div id="regBox" hidden>
       <form class="reg" id="regForm"><input id="nick" maxlength="16" placeholder="랭킹에 올릴 이름" aria-label="랭킹에 올릴 이름" autocomplete="nickname"><button id="regBtn" type="submit">등록</button></form>
       <p class="regmsg" id="regMsg"></p>
+    </div>
+    <div class="wrank" id="winRank" hidden>
+      <div class="wrh"><span id="winRankH"></span><button type="button" class="glink" id="winRankMore">더 보기 ›</button></div>
+      <ol id="winRankList"></ol>
     </div>
     <div class="btns"><button class="btn ghost" id="toHome">🏠 처음 화면</button><button class="btn" id="again">한 판 더</button></div>
   </div>
@@ -760,15 +789,27 @@ function renderGroup(k0,wk){
     :`<li class="empty">${rows?(wk?"이번 주에는 아직 아무도 기록이 없어요. 1등 할 기회예요!":"아직 이 설정의 기록이 없어요. 한 판 끝내면 자동으로 올라가요!"):grp.err[k]?"불러오지 못했어요. 인터넷 연결을 확인해 주세요.":"불러오는 중…"}</li>`;
   $("rankMsg").textContent=rows?(wk?"이번 주 랭킹은 월요일마다 새로 시작해요.":"게임을 끝내면 더 좋은 기록이 자동으로 그룹에 올라가요."):"";
 }
+// 게임이 끝난 창에 이번 주 순위를 작게 보여 줌(1~3위 + 내 순위)
+function winRankShow(title,list,isMe,who,empty){
+  $("winRank").hidden=false;$("winRankH").textContent=title;
+  if(!list){$("winRankList").innerHTML=`<li class="empty">${empty}</li>`;return}
+  const idx=list.findIndex(isMe),top=list.slice(0,3).map((r,i)=>[r,i]);if(idx>3)top.push(null);if(idx>=3)top.push([list[idx],idx]);
+  $("winRankList").innerHTML=top.length?top.map(x=>x?`<li class="${isMe(x[0])?"me":""}"><span class="no">${x[1]+1}</span><span class="who">${who(x[0])}</span><span class="v">${x[0].m}<small>번</small></span><span class="v">${fmt(x[0].s)}</span></li>`:`<li class="gap">⋯</li>`).join(""):`<li class="empty">${empty}</li>`;
+}
+function winRankLocal(rec){
+  winRankShow("📅 이번 주 내 기록",localTop(rec.k,true),r=>r.t===rec.t,r=>`${dstr(r.t)}<small>${new Date(r.t).toTimeString().slice(0,5)}${r.t===rec.t?" · 방금":""}</small>`,"");
+}
+const winRankGroup=(rec,rows)=>winRankShow("📅 이번 주 우리 그룹",rows,r=>r.id===grp.uid,r=>`${esc(r.nick)}${r.id===grp.uid?"<small>나</small>":""}`,rows?"":"불러오는 중…");
+$("winRankMore").addEventListener("click",()=>{rankView=grp.avail&&grp.code?"group":"me";rankPer="week";setRank(true);rankPeek=lastRec?/-p$/.test(lastRec.k):null;rankSize=lastRec?+lastRec.k.split("-")[1]:null;renderRank()});
 // 게임을 끝내면: 그룹에 참여 중이면 자동으로 올림, 아니면 안내
 async function grpAfterWin(rec){
   const m=$("regMsg");m.classList.remove("ok");
   if(!grp.code){m.textContent="🏆 랭킹의 '우리 그룹'에서 그룹 코드를 넣으면 가족·친구와 기록을 비교할 수 있어요.";return}
-  m.textContent="우리 그룹 랭킹에 올리는 중…";
-  try{const imp=await grpPut(rec);const code=grp.code,[wr,ar]=await Promise.all([grpLoad(rec.k,true),grpLoad(rec.k,false)]);if(grp.code===code){grp.cache[rec.k+"@w"]=wr;grp.cache[rec.k]=ar}
+  m.textContent="우리 그룹 랭킹에 올리는 중…";winRankGroup(rec,null);
+  try{const imp=await grpPut(rec);const code=grp.code,[wr,ar]=await Promise.all([grpLoad(rec.k,true),grpLoad(rec.k,false)]);if(grp.code===code){grp.cache[rec.k+"@w"]=wr;grp.cache[rec.k]=ar;winRankGroup(rec,wr)}
     const wp=wr.findIndex(r=>r.id===grp.uid)+1,ap=ar.findIndex(r=>r.id===grp.uid)+1;
     m.textContent=(imp.week?"우리 그룹 랭킹에 올렸어요!":"이번 주에는 이보다 좋은 내 기록이 있어요.")+(wp?` 이번 주 ${wp}위`:"")+(ap?` · 전체 ${ap}위`:"")+(imp.all?" (전체 최고 기록!)":"");m.classList.add("ok");
-  }catch(e){m.textContent="그룹 랭킹에 올리지 못했어요. 인터넷이 연결되면 다음 판에 함께 올라가요."}
+  }catch(e){m.textContent="그룹 랭킹에 올리지 못했어요. 인터넷이 연결되면 다음 판에 함께 올라가요.";winRankLocal(rec)}
 }
 /* ---- 사용 통계 (Google Analytics) : 광고 맞춤·구글 신호는 끄고 익명 게임 통계만 ---- */
 let gaP=null;
@@ -945,7 +986,7 @@ function win(){
   const acc=Math.round(cards.length/2/moves*100);
   $("winRec").innerHTML=(isRec?`<span class="rec">새 최고 기록!</span> `:`내 기록 중 ${myRank>0&&myRank<=10?myRank+"위":"10위 밖"} · 최고 ${best.moves}번 · ${fmt(best.secs)}<br>`)+`정확도 ${acc}%`;
   $("regBox").hidden=!shared.ok&&!grp.avail;$("regForm").hidden=!shared.ok;$("regMsg").textContent="";$("regMsg").classList.remove("ok");$("regBtn").disabled=false;$("nick").value=store.get("flagmem-nick")||"";
-  if(grp.avail&&!shared.ok)grpAfterWin(rec);
+  if(grp.avail&&!shared.ok&&grp.code)grpAfterWin(rec);else{winRankLocal(rec);if(grp.avail&&!shared.ok)grpAfterWin(rec)}
   ga("game_end",{mode,level:size,region,preview:peek?1:0,moves,seconds:secs,best_combo:bestCombo});
   renderRank();
   setTimeout(()=>{$("overlay").classList.add("show");$("again").focus()},500);
