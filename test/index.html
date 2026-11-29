@@ -125,6 +125,12 @@ header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto a
 #rankSeg button[data-v=group][aria-pressed=true]{background:#c9f0ff}
 .ginfo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 8px;padding:6px 12px;background:#eaf7ff;border:2px solid #9fd8f5;border-radius:12px;font:400 14px "Jua",sans-serif}
 .ginfo[hidden],.gjoin[hidden]{display:none}
+.ginv{margin-left:auto;display:inline-flex;align-items:center;gap:4px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:400 14px "Jua",sans-serif;padding:3px 12px;min-height:32px;cursor:pointer;box-shadow:0 2px 0 var(--ink)}
+.ginv:active{transform:translateY(2px);box-shadow:none}
+.ginvmsg{margin:-2px 0 8px;font-size:13px;color:var(--grape)}.ginvmsg[hidden]{display:none}
+.ginvmsg input{width:100%;margin-top:4px;font:400 13px system-ui,sans-serif;padding:6px 8px;border:2px solid #e2dcf2;border-radius:10px;-webkit-user-select:text;user-select:text}
+#rankPop{z-index:25}
+.gmsg.info{color:var(--grape)}
 #gCancel[hidden],.dialog .reg[hidden]{display:none}
 .rank-head{flex-wrap:nowrap}.rank-head .seg{flex-wrap:nowrap}
 @media(max-width:600px){.rank h2{font-size:22px}.rank h2::before{margin-right:3px}#rankSeg button{padding:0 9px;font-size:14px;min-height:36px}.rclose{width:38px;height:38px}}
@@ -460,6 +466,7 @@ body.shakeall .board{animation:quake .35s}
  <symbol id="i-capital" viewBox="0 0 24 24"><path d="M2.5 9 12 3.5 21.5 9Z" fill="#ffd23f" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8" fill="none" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M3 17.5h18V21H3z" fill="#fff" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
  <symbol id="i-family" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3" fill="#ffd9b8" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="16.5" cy="9.5" r="2.5" fill="#ffd9b8" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M2.5 20.5c0-4 2.4-7 5.5-7s5.5 3 5.5 7Z" fill="#8ec5ff" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 20.5c0-3.2 2-5.6 4.5-5.6S21 17.3 21 20.5Z" fill="#ffb3c7" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="#fff" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="8.5" cy="8.5" r="1.5" fill="#2d2346"/><circle cx="15.5" cy="15.5" r="1.5" fill="#2d2346"/><circle cx="12" cy="12" r="1.5" fill="#2d2346"/><circle cx="15.5" cy="8.5" r="1.5" fill="#2d2346"/><circle cx="8.5" cy="15.5" r="1.5" fill="#2d2346"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11 21 3l-6 18-4-7Z" fill="#8ec5ff" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M11 14 21 3" fill="none" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5" fill="none" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 10v10.5h13V10L12 4.8Z" fill="#ffd23f" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 20.5v-5.5h4v5.5" fill="#ff8a65" stroke="#2d2346" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></symbol>
 </svg>
 
@@ -546,7 +553,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">26 테스트 · 2026-11-29 09:09</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">27 테스트 · 2026-11-29 09:16</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
@@ -592,7 +599,8 @@ body.shakeall .board{animation:quake .35s}
     </div>
     </div>
     <p class="cur" id="rankCur"></p>
-    <div class="ginfo" id="gInfo" hidden><span id="gInfoTxt"></span><button type="button" class="glink" id="gEdit">바꾸기</button></div>
+    <div class="ginfo" id="gInfo" hidden><span id="gInfoTxt"></span><button type="button" class="glink" id="gEdit">바꾸기</button><button type="button" class="ginv" id="gInvite"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>친구 초대</button></div>
+    <p class="ginvmsg" id="gInvMsg" hidden></p>
     <form class="gjoin" id="gJoin" hidden autocomplete="off">
       <p class="gtip">가족·친구와 <b>같은 그룹 코드</b>를 넣으면 서로의 기록을 볼 수 있어요.</p>
       <label class="gl" for="gCode">그룹 코드 <small>영문·숫자·한글 4~12자</small></label>
@@ -764,7 +772,7 @@ function renderRank(){
   const wk=perOk&&rankPer==="week";
   $("rankCur").textContent=`${wk?`${weekLabel()} · `:""}점수 1000점 = 덜 틀리기 700 + 빠르기 200 + 연속 100`;
   if(rankView==="group"&&grp.avail){renderGroup(k,wk);return}
-  $("gInfo").hidden=true;$("gJoin").hidden=true;$("rankList").hidden=false;
+  $("gInfo").hidden=true;$("gInvMsg").hidden=true;$("gJoin").hidden=true;$("rankList").hidden=false;
   const all=rankView==="all"&&shared.ok;let rows,msg="";
   if(all){rows=sharedTop(k);if(!shared.loaded)msg=shared.err||"랭킹을 불러오는 중…"}else rows=localTop(k,wk);
   $("rankList").innerHTML=rows.length?rows.map((r,i)=>{
@@ -859,7 +867,7 @@ async function grpRename(){
   await Promise.all(jobs);
 }
 function grpShowJoin(edit){
-  $("gJoin").hidden=false;$("gInfo").hidden=true;$("rankList").hidden=true;$("gCancel").hidden=!edit;$("gMsg").textContent="";
+  $("gJoin").hidden=false;$("gInfo").hidden=true;$("gInvMsg").hidden=true;$("rankList").hidden=true;$("gCancel").hidden=!edit;$("gMsg").textContent="";$("gMsg").classList.remove("info");
   $("gCode").value=grp.code||"";$("gNick").value=grp.nick||store.get("flagmem-nick")||"";
 }
 const ANIMALS=["판다","고래","여우","토끼","펭귄","사자","수달","다람쥐","고양이","강아지","돌고래","부엉이"];
@@ -867,6 +875,7 @@ $("gNew").addEventListener("click",()=>{$("gCode").value=ANIMALS[Math.floor(Math
 $("gEdit").addEventListener("click",()=>grpShowJoin(true));
 $("gCancel").addEventListener("click",()=>{$("gJoin").hidden=true;renderRank()});
 $("gJoin").addEventListener("submit",async e=>{
+  $("gMsg").classList.remove("info");
   e.preventDefault();
   const code=normCode($("gCode").value),nick=$("gNick").value.trim();
   if(!okCode(code)){$("gMsg").textContent="그룹 코드는 영문·숫자·한글 4~12자로 적어 주세요.";$("gCode").focus();return}
@@ -1250,6 +1259,26 @@ $("newsBtn").addEventListener("click",()=>{setMenu(false);showNews(null)});
   if(appVer&&seen<appVer&&NEWS.some(n=>n.v>seen&&n.v<=appVer))setTimeout(()=>showNews(seen),600);
   // 미리 보기용: 주소 끝에 ?news=23 을 붙이면 "버전 23에서 업데이트한 사람"이 보는 창을 띄움(저장은 바꾸지 않음)
   const nq=+new URLSearchParams(location.search).get("news");if(nq&&nq<appVer)setTimeout(()=>{showNews(nq);$("newsOk").onclick=$("newsClose").onclick=()=>{np.hidden=true}},700);
+}
+/* ---- 친구 초대: 그룹 코드가 들어간 주소를 보내고, 받은 사람이 열면 참여 화면이 코드가 채워진 채로 열림 ---- */
+const INVITE_URL="https://ianjang.github.io/flag-memory/test/";
+$("gInvite").addEventListener("click",async()=>{
+  const url=INVITE_URL+"?group="+encodeURIComponent(grp.code),text=`세계 국기 메모리 '우리 그룹' 랭킹에 같이 하자! 그룹 코드: ${grp.code}`,m=$("gInvMsg");
+  m.hidden=true;
+  if(navigator.share){try{await navigator.share({title:"세계 국기 메모리",text,url});ga("group_invite",{via:"share"});return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(text+"\n"+url);m.textContent="초대 링크를 복사했어요. 메신저에 붙여 넣어 보내 주세요.";m.hidden=false;ga("group_invite",{via:"copy"})}
+  catch(e){m.innerHTML="이 주소를 길게 눌러 복사해서 보내 주세요.<input readonly>";m.querySelector("input").value=url;m.hidden=false;m.querySelector("input").select()}
+});
+{ const q=new URLSearchParams(location.search).get("group");
+  if(q!=null){
+    history.replaceState(null,"",location.pathname+location.hash);  // 새로고침해도 다시 뜨지 않게 주소에서 지움
+    const code=normCode(q);
+    if(grp.avail&&okCode(code)&&grp.code!==code)setTimeout(()=>{
+      rankView="group";setRank(true);renderRank();grpShowJoin(!!grp.code);$("gCode").value=code;
+      $("gMsg").textContent=grp.code?`초대받은 그룹(${code})으로 바꾸려면 '참여하기'를 눌러 주세요. 지금 그룹(${grp.code}) 기록은 그대로 남아요.`:"초대받은 그룹이에요! 이름을 정하고 '참여하기'를 눌러 주세요.";$("gMsg").classList.add("info");$("gNick").focus({preventScroll:true});
+      ga("group_invite_open",{});
+    },700);
+  }
 }
 // 안드로이드 앱의 뒤로 가기 버튼: 열린 창부터 닫고, 게임 중이면 메뉴를 열어 줌(실수로 게임이 끝나지 않게). 처음 화면에서는 false → 앱이 닫힘
 window.appBack=()=>{
