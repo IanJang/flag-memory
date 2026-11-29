@@ -130,6 +130,8 @@ header{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto a
 .ginvmsg{margin:-2px 0 8px;font-size:13px;color:var(--grape)}.ginvmsg[hidden]{display:none}
 .ginvmsg input{width:100%;margin-top:4px;font:400 13px system-ui,sans-serif;padding:6px 8px;border:2px solid #e2dcf2;border-radius:10px;-webkit-user-select:text;user-select:text}
 #rankPop{z-index:25}
+/* 그룹 코드 입력 중에는 랭킹 고르기 칸·설명을 숨겨서 입력에만 집중하게 */
+.rank:has(#gJoin:not([hidden])) :is(.rfil,#rankCur,#rankMsg){display:none}
 .gmsg.info{color:var(--grape)}
 #gCancel[hidden],.dialog .reg[hidden]{display:none}
 .rank-head{flex-wrap:nowrap}.rank-head .seg{flex-wrap:nowrap}
@@ -553,7 +555,7 @@ body.shakeall .board{animation:quake .35s}
         <button class="snd" id="menuHome"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>처음 화면</button>
         <button class="btn" id="newGame">새 게임</button>
       </div>
-      <p class="ver">버전 <span id="buildInfo">27 테스트 · 2026-11-29 09:16</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">새로워진 점</button></p>
+      <p class="ver">버전 <span id="buildInfo">27 테스트 · 2026-11-29 09:58</span> <button class="upd" id="updBtn" hidden>업데이트 확인</button> <button class="upd" id="newsBtn">새로워진 점</button></p>
       <p class="updmsg" id="updMsg" role="status"></p>
       </div>
       <div class="mbar" aria-hidden="true"><i></i></div>
